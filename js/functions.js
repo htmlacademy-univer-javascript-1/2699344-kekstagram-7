@@ -1,48 +1,21 @@
+const MINUTES_IN_HOUR = 60;
 
-const checkStringLength = (string, maxLength) => string.length <= maxLength;
-
-checkStringLength('проверяемая строка', 20);
-checkStringLength('проверяемая строка', 18);
-checkStringLength('проверяемая строка', 10);
-
-
-const isPalindrome = (string) => {
-  const normalizedString = string.replaceAll(' ', '').toLowerCase();
-  let reversedString = '';
-
-  for (let i = normalizedString.length - 1; i >= 0; i--) {
-    reversedString += normalizedString[i];
-  }
-
-  return normalizedString === reversedString;
+const parseTimeToMinutes = (timeString) => {
+  const [hours, minutes] = timeString.split(':').map(Number);
+  return hours * MINUTES_IN_HOUR + minutes;
 };
 
-isPalindrome('топот');
-isPalindrome('ДовОд');
-isPalindrome('Кекс');
-isPalindrome('Лёша на полке клопа нашёл ');
+const isMeetingWithinWorkday = (workStart, workEnd, meetingStart, duration) => {
+  const workStartMinutes = parseTimeToMinutes(workStart);
+  const workEndMinutes = parseTimeToMinutes(workEnd);
+  const meetingStartMinutes = parseTimeToMinutes(meetingStart);
+  const meetingEndMinutes = meetingStartMinutes + duration;
 
-
-const extractNumber = (input) => {
-  const string = String(input);
-  let result = '';
-
-  for (let i = 0; i < string.length; i++) {
-    const digit = parseInt(string[i], 10);
-
-    if (!Number.isNaN(digit)) {
-      result += string[i];
-    }
-  }
-
-  return parseInt(result, 10);
+  return meetingStartMinutes >= workStartMinutes && meetingEndMinutes <= workEndMinutes;
 };
 
-extractNumber('2023 год');
-extractNumber('ECMAScript 2022');
-extractNumber('1 кефир, 0.5 батона');
-extractNumber('агент 007');
-extractNumber('а я томат');
-extractNumber(2023);
-extractNumber(-1);
-extractNumber(1.5);
+isMeetingWithinWorkday('08:00', '17:30', '14:00', 90);
+isMeetingWithinWorkday('8:0', '10:0', '8:0', 120);
+isMeetingWithinWorkday('08:00', '14:30', '14:00', 90);
+isMeetingWithinWorkday('14:00', '17:30', '08:0', 90);
+isMeetingWithinWorkday('8:00', '17:30', '08:00', 900);
