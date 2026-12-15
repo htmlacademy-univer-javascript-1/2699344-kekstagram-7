@@ -5,11 +5,6 @@ const MAX_HASHTAG_COUNT = 5;
 const VALID_SYMBOLS = /^#[a-zа-яё0-9]{1,19}$/i;
 const MAX_COMMENT_LENGTH = 140;
 
-const SubmitButtonText = {
-  IDLE: 'Опубликовать',
-  SENDING: 'Публикую...',
-};
-
 const ErrorText = {
   INVALID_COUNT: `Максимум ${MAX_HASHTAG_COUNT} хэш-тегов`,
   NOT_UNIQUE: 'Хэш-теги должны быть уникальными',
@@ -24,7 +19,6 @@ const cancelButtonElement = formElement.querySelector('.img-upload__cancel');
 const fileFieldElement = formElement.querySelector('.img-upload__input');
 const hashtagFieldElement = formElement.querySelector('.text__hashtags');
 const commentFieldElement = formElement.querySelector('.text__description');
-const submitButtonElement = formElement.querySelector('.img-upload__submit');
 
 const pristine = new Pristine(formElement, {
   classTo: 'img-upload__field-wrapper',
@@ -52,10 +46,8 @@ const isTextFieldFocused = () =>
   document.activeElement === hashtagFieldElement ||
   document.activeElement === commentFieldElement;
 
-const isErrorMessageShown = () => Boolean(document.querySelector('.error'));
-
 function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape' && !isTextFieldFocused() && !isErrorMessageShown()) {
+  if (evt.key === 'Escape' && !isTextFieldFocused()) {
     evt.preventDefault();
     hideModal();
   }
@@ -107,26 +99,6 @@ pristine.addValidator(
   ErrorText.INVALID_COMMENT
 );
 
-const toggleSubmitButton = (isDisabled) => {
-  submitButtonElement.disabled = isDisabled;
-  submitButtonElement.textContent = isDisabled
-    ? SubmitButtonText.SENDING
-    : SubmitButtonText.IDLE;
-};
-
-const setOnFormSubmit = (callback) => {
-  formElement.addEventListener('submit', async (evt) => {
-    evt.preventDefault();
-
-    const isValid = pristine.validate();
-    if (isValid) {
-      toggleSubmitButton(true);
-      await callback(new FormData(formElement));
-      toggleSubmitButton(false);
-    }
-  });
-};
-
 const onFileInputChange = () => {
   showModal();
 };
@@ -135,10 +107,16 @@ const onCancelButtonClick = () => {
   hideModal();
 };
 
+const onFormSubmit = (evt) => {
+  const isValid = pristine.validate();
+  if (!isValid) {
+    evt.preventDefault();
+  }
+};
+
 fileFieldElement.addEventListener('change', onFileInputChange);
 cancelButtonElement.addEventListener('click', onCancelButtonClick);
+formElement.addEventListener('submit', onFormSubmit);
 
 initEffect();
 resetScale();
-
-export { setOnFormSubmit, hideModal };
