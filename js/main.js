@@ -1,44 +1,17 @@
 import { renderThumbnails } from './thumbnail.js';
 import { debounce } from './util.js';
 import { initFilter, getFilteredPictures } from './filter.js';
+import { getData } from './api.js';
+import { showAlert } from './message.js';
 import './form.js';
 
-const SERVER_URL = 'https://htmlacademy.pro';
-const ALERT_SHOW_TIME = 5000;
+const debouncedRenderThumbnails = debounce(renderThumbnails);
 
-const showAlert = (message) => {
-  const alertContainer = document.createElement('div');
-  alertContainer.style.zIndex = '100';
-  alertContainer.style.position = 'absolute';
-  alertContainer.style.left = '0';
-  alertContainer.style.top = '0';
-  alertContainer.style.right = '0';
-  alertContainer.style.padding = '10px 3px';
-  alertContainer.style.fontSize = '30px';
-  alertContainer.style.textAlign = 'center';
-  alertContainer.style.backgroundColor = 'red';
-  alertContainer.textContent = message;
-
-  document.body.append(alertContainer);
-
-  setTimeout(() => {
-    alertContainer.remove();
-  }, ALERT_SHOW_TIME);
-};
-
-const loadPictures = async () => {
-  try {
-    const response = await fetch(SERVER_URL);
-    if (!response.ok) {
-      throw new Error('Не удалось загрузить фотографии с сервера');
-    }
-    const data = await response.json();
-    const debouncedRenderThumbnails = debounce(renderThumbnails);
+getData()
+  .then((data) => {
     initFilter(data, debouncedRenderThumbnails);
     renderThumbnails(getFilteredPictures());
-  } catch (err) {
+  })
+  .catch((err) => {
     showAlert(err.message);
-  }
-};
-
-loadPictures();
+  });
