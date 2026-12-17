@@ -4,6 +4,7 @@ import { initEffect, resetEffect } from './effect.js';
 const MAX_HASHTAG_COUNT = 5;
 const VALID_SYMBOLS = /^#[a-zа-яё0-9]{1,19}$/i;
 const MAX_COMMENT_LENGTH = 140;
+const FILE_TYPES = ['jpg', 'jpeg', 'png'];
 
 const ErrorText = {
   INVALID_COUNT: `Максимум ${MAX_HASHTAG_COUNT} хэш-тегов`,
@@ -19,6 +20,8 @@ const cancelButtonElement = formElement.querySelector('.img-upload__cancel');
 const fileFieldElement = formElement.querySelector('.img-upload__input');
 const hashtagFieldElement = formElement.querySelector('.text__hashtags');
 const commentFieldElement = formElement.querySelector('.text__description');
+const photoPreviewElement = formElement.querySelector('.img-upload__preview img');
+const effectsPreviewsElements = formElement.querySelectorAll('.effects__preview');
 
 const pristine = new Pristine(formElement, {
   classTo: 'img-upload__field-wrapper',
@@ -69,6 +72,11 @@ const hasUniqueTags = (value) => {
 
 const hasValidComment = (value) => value.length <= MAX_COMMENT_LENGTH;
 
+const isValidType = (file) => {
+  const fileName = file.name.toLowerCase();
+  return FILE_TYPES.some((it) => fileName.endsWith(it));
+};
+
 pristine.addValidator(
   hashtagFieldElement,
   hasValidCount,
@@ -100,6 +108,14 @@ pristine.addValidator(
 );
 
 const onFileInputChange = () => {
+  const file = fileFieldElement.files[0];
+
+  if (file && isValidType(file)) {
+    photoPreviewElement.src = URL.createObjectURL(file);
+    effectsPreviewsElements.forEach((preview) => {
+      preview.style.backgroundImage = `url('${photoPreviewElement.src}')`;
+    });
+  }
   showModal();
 };
 
