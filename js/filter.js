@@ -1,3 +1,5 @@
+import { getRandomInteger } from './util.js';
+
 const PICTURES_COUNT = 10;
 const Filter = {
   DEFAULT: 'filter-default',
@@ -9,7 +11,16 @@ const filterElement = document.querySelector('.img-filters');
 let currentFilter = Filter.DEFAULT;
 let pictures = [];
 
-const sortRandomly = () => Math.random() - 0.5;
+const getRandomPictures = () => {
+  const shuffledPictures = [...pictures];
+
+  for (let i = shuffledPictures.length - 1; i > 0; i--) {
+    const randomIndex = getRandomInteger(0, i);
+    [shuffledPictures[i], shuffledPictures[randomIndex]] = [shuffledPictures[randomIndex], shuffledPictures[i]];
+  }
+
+  return shuffledPictures.slice(0, PICTURES_COUNT);
+};
 
 const sortByComments = (pictureA, pictureB) =>
   pictureB.comments.length - pictureA.comments.length;
@@ -17,7 +28,7 @@ const sortByComments = (pictureA, pictureB) =>
 const getFilteredPictures = () => {
   switch (currentFilter) {
     case Filter.RANDOM:
-      return [...pictures].sort(sortRandomly).slice(0, PICTURES_COUNT);
+      return getRandomPictures();
     case Filter.DISCUSSED:
       return [...pictures].sort(sortByComments);
     default:

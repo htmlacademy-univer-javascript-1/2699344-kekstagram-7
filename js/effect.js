@@ -122,10 +122,11 @@ const updateSlider = ({ min, max, step }) => {
 };
 
 const setSlider = () => {
+  updateSlider(effectToSliderOptions[chosenEffect]);
+
   if (isDefault()) {
     hideSlider();
   } else {
-    updateSlider(effectToSliderOptions[chosenEffect]);
     showSlider();
   }
 };
