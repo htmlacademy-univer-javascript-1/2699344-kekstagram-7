@@ -1,7 +1,8 @@
 import { resetScale } from './scale.js';
 import { initEffect, resetEffect } from './effect.js';
 import { sendData } from './api.js';
-import { showSuccessMessage, showErrorMessage } from './message.js';
+import { showSuccessMessage, showErrorMessage, showAlert } from './message.js';
+import { isEscPressed } from './util.js';
 
 const MAX_HASHTAG_COUNT = 5;
 const VALID_SYMBOLS = /^#[a-zа-яё0-9]{1,19}$/i;
@@ -18,6 +19,7 @@ const ErrorText = {
   NOT_UNIQUE: 'Хэш-теги должны быть уникальными',
   INVALID_PATTERN: 'Неправильный хэш-тег',
   INVALID_COMMENT: `Длина комментария не может составлять больше ${MAX_COMMENT_LENGTH} символов`,
+  INVALID_FILE: 'Выберите изображение в формате JPG, JPEG или PNG',
 };
 
 const bodyElement = document.querySelector('body');
@@ -30,6 +32,9 @@ const commentFieldElement = formElement.querySelector('.text__description');
 const submitButtonElement = formElement.querySelector('.img-upload__submit');
 const photoPreviewElement = formElement.querySelector('.img-upload__preview img');
 const effectsPreviewsElements = formElement.querySelectorAll('.effects__preview');
+const defaultPreview = photoPreviewElement.getAttribute('src');
+
+let previewUrl = '';
 
 const pristine = new Pristine(formElement, {
   classTo: 'img-upload__field-wrapper',
@@ -38,15 +43,28 @@ const pristine = new Pristine(formElement, {
 });
 
 const showModal = () => {
+  resetScale();
   overlayElement.classList.remove('hidden');
   bodyElement.classList.add('modal-open');
   document.addEventListener('keydown', onDocumentKeydown);
+};
+
+const resetPreview = () => {
+  if (previewUrl) {
+    URL.revokeObjectURL(previewUrl);
+    previewUrl = '';
+  }
+  photoPreviewElement.src = defaultPreview;
+  effectsPreviewsElements.forEach((preview) => {
+    preview.style.backgroundImage = '';
+  });
 };
 
 const hideModal = () => {
   formElement.reset();
   resetScale();
   resetEffect();
+  resetPreview();
   pristine.reset();
   overlayElement.classList.add('hidden');
   bodyElement.classList.remove('modal-open');
@@ -60,7 +78,7 @@ const isTextFieldFocused = () =>
 const isErrorMessageShown = () => Boolean(document.querySelector('.error'));
 
 function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape' && !isTextFieldFocused() && !isErrorMessageShown()) {
+  if (isEscPressed(evt) && !isTextFieldFocused() && !isErrorMessageShown()) {
     evt.preventDefault();
     hideModal();
   }
@@ -84,7 +102,7 @@ const hasValidComment = (value) => value.length <= MAX_COMMENT_LENGTH;
 
 const isValidType = (file) => {
   const fileName = file.name.toLowerCase();
-  return FILE_TYPES.some((it) => fileName.endsWith(it));
+  return FILE_TYPES.some((extension) => fileName.endsWith(`.${extension}`));
 };
 
 pristine.addValidator(
@@ -127,16 +145,28 @@ const toggleSubmitButton = (isDisabled) => {
 const onFileInputChange = () => {
   const file = fileFieldElement.files[0];
 
-  if (file && isValidType(file)) {
-    photoPreviewElement.src = URL.createObjectURL(file);
-    effectsPreviewsElements.forEach((preview) => {
-      preview.style.backgroundImage = `url('${photoPreviewElement.src}')`;
-    });
+  if (!file) {
+    return;
   }
+
+  if (!isValidType(file)) {
+    fileFieldElement.value = '';
+    showAlert(ErrorText.INVALID_FILE);
+    return;
+  }
+
+  resetPreview();
+  previewUrl = URL.createObjectURL(file);
+  photoPreviewElement.src = previewUrl;
+  effectsPreviewsElements.forEach((preview) => {
+    preview.style.backgroundImage = `url('${previewUrl}')`;
+  });
+
   showModal();
 };
 
-const onCancelButtonClick = () => {
+const onCancelButtonClick = (evt) => {
+  evt.preventDefault();
   hideModal();
 };
 

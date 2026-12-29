@@ -1,3 +1,5 @@
+import { isEscPressed } from './util.js';
+
 const ALERT_SHOW_TIME = 5000;
 
 const successTemplate = document.querySelector('#success').content.querySelector('.success');
@@ -40,7 +42,7 @@ function onBodyClick(evt) {
 }
 
 function onDocumentKeydown(evt) {
-  if (evt.key === 'Escape') {
+  if (isEscPressed(evt)) {
     evt.preventDefault();
     hideMessage();
   }

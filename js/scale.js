@@ -9,24 +9,23 @@ const biggerButtonElement = modalElement.querySelector('.scale__control--bigger'
 const scaleInputElement = modalElement.querySelector('.scale__control--value');
 const imageElement = modalElement.querySelector('.img-upload__preview img');
 
-const scaleImage = (value) => {
-  imageElement.style.transform = `scale(${value / 100})`;
-  scaleInputElement.value = `${value}%`;
+const setScale = (value) => {
+  const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, value));
+  scaleInputElement.value = `${scale}%`;
+  imageElement.style.transform = `scale(${scale / 100})`;
 };
 
-const onSmallerButtonClick = () => {
-  scaleImage(
-    Math.max(parseInt(scaleInputElement.value, 10) - SCALE_STEP, MIN_SCALE)
-  );
+const changeScale = (step) => {
+  const currentScale = parseInt(scaleInputElement.value, 10);
+  const scale = Number.isNaN(currentScale) ? DEFAULT_SCALE : currentScale;
+  setScale(scale + step);
 };
 
-const onBiggerButtonClick = () => {
-  scaleImage(
-    Math.min(parseInt(scaleInputElement.value, 10) + SCALE_STEP, MAX_SCALE)
-  );
-};
+const onSmallerButtonClick = () => changeScale(-SCALE_STEP);
 
-const resetScale = () => scaleImage(DEFAULT_SCALE);
+const onBiggerButtonClick = () => changeScale(SCALE_STEP);
+
+const resetScale = () => setScale(DEFAULT_SCALE);
 
 smallerButtonElement.addEventListener('click', onSmallerButtonClick);
 biggerButtonElement.addEventListener('click', onBiggerButtonClick);
